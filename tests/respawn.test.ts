@@ -6,10 +6,13 @@ import {
   lastRespawnTurn,
 } from '../Rules/Player/respawn';
 import Advance from '@civ-clone/core-science/Advance';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Effect from '@civ-clone/core-rule/Effect';
 import { Game } from '@civ-clone/core-game';
 import LandMass from '@civ-clone/core-world/LandMass';
 import Player from '@civ-clone/core-player/Player';
 import Respawns from '@civ-clone/base-game-end/Rules/Respawns';
+import StartTileAllowed from '@civ-clone/core-world-generator/Rules/StartTileAllowed';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Tile from '@civ-clone/core-world/Tile';
 import Turn from '@civ-clone/core-turn-based-game/Turn';
@@ -131,6 +134,25 @@ describe('respawn: respawnSite', (): void => {
     const { landMass } = world((x, y) => (x === 5 && y === 5 ? 15 : 8));
 
     expect(respawnSite(options(landMass))!.x()).equal(5);
+  });
+
+  it("never comes back on a square an add-on's `StartTileAllowed` rules rule out", (): void => {
+    const { landMass } = world((x, y) => (x === 5 && y === 5 ? 15 : 8)),
+      ruleRegistry = new RuleRegistry();
+
+    ruleRegistry.register(
+      new StartTileAllowed(
+        new Criterion(
+          (tile: Tile): boolean => tile.x() === 5 && tile.y() === 5
+        ),
+        new Effect((): boolean => false)
+      )
+    );
+
+    // Once the fertility asked for comes down to 8, the middle of what's left.
+    const site = respawnSite({ ...options(landMass, 100, 0.5), ruleRegistry })!;
+
+    expect([site.x(), site.y()]).not.eql([5, 5]);
   });
 
   it('relaxes the fertility asked for as the tries run out', (): void => {
