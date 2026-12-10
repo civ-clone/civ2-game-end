@@ -82,6 +82,7 @@ const getRules = (game, { site: findSite } = {}) => {
                             randomNumberGenerator: game.rng,
                             turn: game.turn.value(),
                             units: game.units.entries(),
+                            ruleRegistry: game.rules,
                         })),
                     // Civ2 has no starting advances to hold off: every civilization starts knowing nothing.
                     heldOff: [],
