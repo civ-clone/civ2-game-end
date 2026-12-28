@@ -2,6 +2,8 @@ import AIClient from '@civ-clone/core-ai-client/AIClient';
 import Barbarian from '@civ-clone/base-civilization-barbarian/Barbarian';
 import Client from '@civ-clone/core-client/Client';
 import ClientRegistry from '@civ-clone/core-client/ClientRegistry';
+import CountsForConquest from '@civ-clone/base-game-end/Rules/CountsForConquest';
+import Criterion from '@civ-clone/core-rule/Criterion';
 import Defeated from '@civ-clone/core-player/Rules/Defeated';
 import Effect from '@civ-clone/core-rule/Effect';
 import End from '@civ-clone/core-turn-based-game/Rules/End';
@@ -259,5 +261,28 @@ describe('a game nobody is playing', (): void => {
 
     expect(over.length).to.equal(1);
     expect(gameResult.pending()).to.equal(false);
+  });
+});
+
+describe('conquest, with a player who does not count for it', (): void => {
+  // The rule is in the game's own rules only, as an add-on's is in a game that isn't the default one.
+  it("asks the game's own rules who counts", (): void => {
+    const { other, over, players, rival, rules, turn, you } = setUp();
+
+    rules.register(
+      new CountsForConquest(
+        new Criterion((player: Player): boolean => player === you),
+        new Effect((): boolean => false)
+      )
+    );
+
+    // `rival` is the one civilization left: `you`, who come first, neither win nor stand in the way.
+    players.unregister(other);
+    turn.set(2);
+    rules.process(End, turn);
+
+    expect(over.length).to.equal(1);
+    expect(over[0].reason()).to.equal('conquest');
+    expect(over[0].winner()).to.equal(rival);
   });
 });

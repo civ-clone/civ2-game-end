@@ -35,12 +35,18 @@ export type Comeback =
   | null;
 export type ComebackGame = Pick<
   Game,
-  'civilizations' | 'pendingEffects' | 'players' | 'playerWorlds' | 'rng'
+  | 'civilizations'
+  | 'pendingEffects'
+  | 'players'
+  | 'playerWorlds'
+  | 'rng'
+  | 'rules'
 >;
 /**
  * Which civilization comes back: an unused one while any is left (`{ reuse: false }`, no draw: `addPlayer` draws it);
  *  otherwise one drawn from those that have played and aren't in the game, rolled for, and its use counted. `null`
- *  when there is none to reuse.
+ *  when there is none to reuse. One whose player the game's `Respawns` rules say doesn't come back (a city state, say)
+ *  isn't drawn either: it would come back as another player's comeback.
  */
 export declare const chooseComeback: (game: ComebackGame) => Comeback;
 export default chooseComeback;

@@ -9,6 +9,7 @@ import PendingEffect from '@civ-clone/core-pending-effect/PendingEffect';
 import Player from '@civ-clone/core-player/Player';
 import PlayerWorld from '@civ-clone/core-player-world/PlayerWorld';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
+import { respawns } from '@civ-clone/base-game-end/lib/respawn';
 
 // Which civilization a destroyed one comes back as (OpenCiv2 `src/auto/civ.cpp` `civ_create_pick_leader`,
 //  richardpenman/civ2@49f26ec). Civ2 takes a tribe not used yet, with no roll; only once every tribe of its colour has
@@ -74,13 +75,19 @@ export type Comeback =
 
 export type ComebackGame = Pick<
   Game,
-  'civilizations' | 'pendingEffects' | 'players' | 'playerWorlds' | 'rng'
+  | 'civilizations'
+  | 'pendingEffects'
+  | 'players'
+  | 'playerWorlds'
+  | 'rng'
+  | 'rules'
 >;
 
 /**
  * Which civilization comes back: an unused one while any is left (`{ reuse: false }`, no draw: `addPlayer` draws it);
  *  otherwise one drawn from those that have played and aren't in the game, rolled for, and its use counted. `null`
- *  when there is none to reuse.
+ *  when there is none to reuse. One whose player the game's `Respawns` rules say doesn't come back (a city state, say)
+ *  isn't drawn either: it would come back as another player's comeback.
  */
 export const chooseComeback = (game: ComebackGame): Comeback => {
   if (game.civilizations.length > 0) {
@@ -95,7 +102,10 @@ export const chooseComeback = (game: ComebackGame): Comeback => {
   game.playerWorlds
     .entries()
     .map((playerWorld: PlayerWorld): Player => playerWorld.player())
-    .filter((player: Player): boolean => !isBarbarian(player))
+    .filter(
+      (player: Player): boolean =>
+        !isBarbarian(player) && respawns(player, game.rules)
+    )
     .forEach((player: Player): void => {
       const civilization = player.civilization(),
         leader = civilization.leader();
