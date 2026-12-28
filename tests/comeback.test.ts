@@ -20,6 +20,8 @@ import Leader from '@civ-clone/core-civilization/Leader';
 import PendingEffect from '@civ-clone/core-pending-effect/PendingEffect';
 import { gameForLoad } from '@civ-clone/core-save-game/gameForLoad';
 import { hydrate } from '@civ-clone/core-save-game/hydrate';
+import { makeCityState } from '@civ-clone/base-city-state/cityStateOf';
+import registerCityStates from '@civ-clone/base-city-state/registerCityStates';
 import { registerClasses } from '@civ-clone/core-save-game/registerClasses';
 import { save } from '@civ-clone/core-save-game/save';
 import Player from '@civ-clone/core-player/Player';
@@ -276,6 +278,37 @@ describe('respawn: the comeback', (): void => {
       expect(game.civilizations.includes(Beta)).false;
       expect(game.leaders.includes(BetaLeader)).false;
     });
+  });
+
+  it('never brings back a city state, whether it is defeated itself or another civilization is', async (): Promise<void> => {
+    // Beta was a city state, and is out of the game; Gamma, an ordinary civilization, falls next.
+    const { defeated, game, other, person, rules } = await setUp({
+        unused: false,
+        random: () => 0,
+      }),
+      playing = () =>
+        game.players.entries().map((player) => player.civilization().name());
+
+    registerCityStates(game);
+    makeCityState(game, defeated);
+
+    const before = playing();
+
+    rules.process(Defeated, defeated, person);
+
+    expect(playing()).eql(before);
+
+    game.players.unregister(other);
+
+    const comeback = chooseComeback(game);
+
+    expect(comeback).not.null;
+    expect(comeback).property('civilization', Gamma);
+
+    // With no one else to draw, no one comes back.
+    game.playerWorlds.unregister(game.playerWorlds.getByPlayer(other));
+
+    expect(chooseComeback(game)).null;
   });
 
   it('takes a reused civilization off offer again when there is nowhere to come back, or the search fails', async (): Promise<void> => {
