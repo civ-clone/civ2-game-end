@@ -32,7 +32,7 @@ export const getRules = (
   turn: Turn = turnInstance,
   playerRegistry: PlayerRegistry = playerRegistryInstance
 ): Defeated[] => [
-  // The human's civilization destroyed ends the game for them (OpenCiv2 `src/auto/civ.cpp`
+  // A person's civilization destroyed ends the game, once no other person is left in it (OpenCiv2 `src/auto/civ.cpp`
   //  `civ_check_destroyed`, richardpenman/civ2@49f26ec, game over reason 4).
   new Defeated(
     'civ2-game-end:player/defeated/destroyed',

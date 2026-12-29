@@ -9,7 +9,13 @@ import turnStart from './Rules/Turn/start';
 export const register = (game: Game): void =>
   game.rules.register(
     ...gameOver(game.clients, game.engine),
-    ...playerDefeated(game.clients, game.gameResult, game.rules, game.turn),
+    ...playerDefeated(
+      game.clients,
+      game.gameResult,
+      game.rules,
+      game.turn,
+      game.players
+    ),
     ...playerRespawn(game),
     ...spaceshipLanded(game.gameResult, game.rules, game.turn),
     ...turnEnd(game.players, game.playerWorlds, game.gameResult, game.rules),

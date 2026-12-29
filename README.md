@@ -12,7 +12,7 @@ once it has.
   every level. Civ2 compares the year exactly; its calendars all reach 2020 (`civ2-game-year`).
 - `civ2-game-end:turn/end/conquest`: one civilization is left of a game that started with others. It wins.
 - `civ2-game-end:spaceship/landed/game-over`: the first spaceship to land wins. Civ2 rolls no success on arrival.
-- `civ2-game-end:player/defeated/destroyed`: the human's civilization is destroyed.
+- `civ2-game-end:player/defeated/destroyed`: a person's civilization is destroyed, and no other person is left in the game.
 
 `civ2-game-end:turn/start/retirement-warning` emits `game:retirement-warning` (with 2020) as the turn of 2000 starts.
 `civ2-game-end:game-over/emit` emits `game:over` with the `GameResult`. With nobody playing, every client a computer
