@@ -7,6 +7,10 @@ import {
   instance as gameResultRegistryInstance,
 } from '@civ-clone/core-turn-based-game/GameResultRegistry';
 import {
+  PlayerRegistry,
+  instance as playerRegistryInstance,
+} from '@civ-clone/core-player/PlayerRegistry';
+import {
   RuleRegistry,
   instance as ruleRegistryInstance,
 } from '@civ-clone/core-rule/RuleRegistry';
@@ -25,13 +29,24 @@ export const getRules = (
   clientRegistry: ClientRegistry = clientRegistryInstance,
   gameResultRegistry: GameResultRegistry = gameResultRegistryInstance,
   ruleRegistry: RuleRegistry = ruleRegistryInstance,
-  turn: Turn = turnInstance
+  turn: Turn = turnInstance,
+  playerRegistry: PlayerRegistry = playerRegistryInstance
 ): Defeated[] => [
   // The human's civilization destroyed ends the game for them (OpenCiv2 `src/auto/civ.cpp`
   //  `civ_check_destroyed`, richardpenman/civ2@49f26ec, game over reason 4).
   new Defeated(
     'civ2-game-end:player/defeated/destroyed',
     new Criterion((player: Player): boolean => isHuman(player, clientRegistry)),
+    // With several people in the game, it goes on for the others: it ends when the last of them is destroyed.
+    new Criterion(
+      (player: Player): boolean =>
+        !playerRegistry
+          .entries()
+          .some(
+            (other: Player): boolean =>
+              other !== player && isHuman(other, clientRegistry)
+          )
+    ),
     new Effect((): void => {
       endGame('destroyed', null, gameResultRegistry, ruleRegistry, turn);
     })
